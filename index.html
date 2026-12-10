@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Баница с късмети</title>
+<meta name="claude:search" content="A shared Bulgarian banitsa with fortune notes baked inside. Each visitor clicks one slice of the round pastry on its tray and pulls out a paper slip with a lucky wish for the new year; people share what they drew in their team chat. Warm golden spiral pastry on a red embroidered tablecloth, like a New Year's fortune pie or fortune cookie draw.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive, warm, a little cheeky — a New Year's table with colleagues
+   IDEA: the round banitsa on its tray, every slice hiding a paper fortune
+   PICTURE: a big golden spiral banitsa in a metal tray; eaten slices leave crumbs
+   COLOUR and TYPE: embroidery red cloth, pastry gold, paper white; Rubik + Caveat for notes
+   LAYOUT: title, tray as the hero, then how to draw and share in the chat */
+:root{color-scheme:light dark;--bg:light-dark(#b51f2b,#3d0b10);--bg2:light-dark(#9c1823,#2b070b);--ink:#fff;--soft:light-dark(#ffe1d8,#e9bfb7);--paper:#fffaf0;--pink:#2a1a12;--gold:#f2b33d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.stitch{display:block;width:100%;height:26px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header{text-align:center;padding-bottom:0}
+h1{font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 auto;max-width:34em;color:var(--soft)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;align-items:start}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.trayWrap{position:relative;max-width:560px;width:100%;margin:0 auto}
+#tray{width:100%;height:auto;display:block;overflow:visible}
+.sl{cursor:pointer;transition:transform .25s ease,filter .25s ease,opacity .45s ease;outline:none}
+.sl:hover,.sl:focus-visible{transform:translate(calc(var(--dx)*9px),calc(var(--dy)*9px));filter:brightness(1.08) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.sl:focus-visible .edge{stroke:#fff;stroke-width:3}
+.sl.out{transform:translate(calc(var(--dx)*90px),calc(var(--dy)*90px)) scale(.9);opacity:0}
+.taken{cursor:default}
+.status{margin:12px auto 0;text-align:center;color:var(--soft);font-size:14px;min-height:22px}
+.mine{background:var(--paper);color:var(--pink);border-radius:14px;padding:16px 18px;margin:0 0 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mine b{display:block;font-size:13px;color:#8a5a3c;font-weight:600}
+.mine q{display:block;font:600 26px/1.2 Caveat,cursive;margin:4px 0 10px;quotes:none}
+h2{font-size:22px;margin:0 0 10px;font-weight:600}
+button{font:600 16px Rubik,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:#b51f2b;color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid rgba(255,255,255,.6)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.how{margin:0;padding-left:1.3em;display:grid;gap:8px}.how li::marker{color:var(--gold);font-weight:800}
+.fine{color:var(--soft);font-size:14px;margin:16px 0 0}
+.mine button.ghost.dark{color:var(--pink);border-color:#c9a98f}
+/* note dialog */
+.veil{position:fixed;inset:0;background:rgba(30,5,8,.6);display:none;place-items:center;padding:16px;z-index:9}
+.veil.on{display:grid}
+.note{background:var(--paper);color:var(--pink);width:min(420px,100%);border-radius:6px;padding:30px 26px 22px;text-align:center;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.4);transform-origin:50% 0;animation:unroll .55s cubic-bezier(.2,.9,.3,1.2)}
+.note::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,#b51f2b 0 10px,transparent 10px 20px);opacity:.85;border-radius:6px 6px 0 0}
+.note small{color:#8a5a3c;font-size:14px}
+.note p{font:600 clamp(28px,7vw,36px)/1.15 Caveat,cursive;margin:12px 0 20px;text-wrap:balance}
+.note .row{justify-content:center}
+.note button.ghost{color:var(--pink);border-color:#c9a98f}
+@keyframes unroll{from{transform:scaleY(.05) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1a12;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.sl,.sl.out{transition:none}.note{animation:none}}
+</style>
+</head>
+<body>
+<svg class="stitch" aria-hidden="true"><defs><pattern id="st" width="52" height="26" patternUnits="userSpaceOnUse"><rect width="52" height="26" fill="#2a0a0c"/><path d="M26 3l10 10-10 10-10-10z" fill="#e8343f"/><path d="M26 8l5 5-5 5-5-5z" fill="#fffaf0"/><path d="M0 3l10 10L0 23zM52 3L42 13l10 10z" fill="#e8343f"/><rect x="12" y="11" width="4" height="4" fill="#f2b33d"/><rect x="36" y="11" width="4" height="4" fill="#f2b33d"/></pattern></defs><rect width="100%" height="26" fill="url(#st)"/></svg>
+<header class="band">
+  <h1>Баница с късмети</h1>
+  <p class="lede">Избери си парче. Във всяко е скрита бележка с късмет за новата година. По едно на човек!</p>
+</header>
+<main class="band">
+  <div class="stage">
+    <div>
+      <div class="trayWrap"><svg id="tray" viewBox="-260 -260 520 520" role="group" aria-label="Тава с баница"></svg></div>
+      <p class="status" id="status">Пече се…</p>
+    </div>
+    <section aria-labelledby="h-how">
+      <div id="mine"></div>
+      <h2 id="h-how">Как се тегли</h2>
+      <ol class="how">
+        <li>Избери си парче от тавата.</li>
+        <li>Отвори бележката и прочети късмета си.</li>
+        <li>Натисни „Копирай за Slack“ и го пусни в нишката, за да видят всички какво ти се падна.</li>
+      </ol>
+      <p class="fine">Всеки тегли по веднъж. Късметът се пази на твоето устройство.</p>
+    </section>
+  </div>
+</main>
+<svg class="stitch" aria-hidden="true"><rect width="100%" height="26" fill="url(#st)"/></svg>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="noteText">
+  <div class="note">
+    <small id="noteHead">Твоят късмет</small>
+    <p id="noteText"></p>
+    <div class="row"><button id="copy">Копирай за Slack</button><button class="ghost" id="close">Затвори</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const F=[
+"Здраве и берекет през цялата година.",
+"Повишение — или поне по-удобен стол.",
+"Пътуване до място, което отдавна сънуваш.",
+"Нова любов… или стара, но с нов ъпдейт.",
+"Пари ще дойдат отнякъде. Провери джобовете на зимното яке.",
+"Ще деплойнеш в петък и нищо няма да се счупи.",
+"Късмет на код ревю: approve от първия път.",
+"Ще научиш нещо ново, което ще те изненада.",
+"Голяма радост в малък пакет.",
+"Никакви срещи, които можеха да бъдат имейл.",
+"Кафето ти винаги ще е топло.",
+"Мечта, която отлагаш, ще се сбъдне.",
+"Здрав сън и спокойни понеделници.",
+"Ще те черпят без повод.",
+"Нов приятел на неочаквано място.",
+"Каквото започнеш през март, ще успее.",
+"Бонус! Какъв — ще видим.",
+"Годината ще е лека като кора за баница.",
+"Wi‑Fi с пълни чертички, където и да отидеш.",
+"Къща с градина — засега в мечтите, но кой знае.",
+"Ще бъдеш героят на един тежък инцидент.",
+"Весели празници с много смях и хора около теб.",
+"Нищо няма да ти липсва — нито сирене, нито яйца.",
+"Ще кажеш „да“ на нещо смело и няма да съжаляваш.",
+"Отпуска, в която никой не те търси.",
+"Ще намериш отдавна изгубена вещ.",
+"Пълен хладилник и празен inbox.",
+"Тази година ще спортуваш. Наистина.",
+"Всички тестове зелени, всички билдове бързи.",
+"Добри новини от далечен човек.",
+"Късмет за двама — сподели го с някого.",
+"Пролетта ще ти донесе нещо хубаво.",
+"Изненада, която ще те разсмее до сълзи.",
+"Ще ядеш най-вкусната баница в живота си. Може би тази.",
+"Мъдрост — ще знаеш кога да кажеш „не“.",
+"Нов проект, в който ще се влюбиш.",
+"Нищо не е невъзможно — освен да изядеш само едно парче.",
+"Дълъг живот и още по-дълги уикенди.",
+"Пари на път! (Ако е банков превод — до 3 работни дни.)",
+"Сбъдната мечта, за която на никого не си казвал."
+];
+const N=12,R=208,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mine=null;
+
+/* seeded pastry */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const spiral=(()=>{const t=6.4*Math.PI*2,pts=[];for(let a=0;a<=t;a+=.07){const r=4+190*a/t;pts.push((r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1))}return 'M'+pts.join('L')})();
+let flakes='';for(let i=0;i<140;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*195;flakes+=`<ellipse cx="${(r*Math.cos(a)).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" rx="${(1+rnd()*3).toFixed(1)}" ry="${(.8+rnd()*1.5).toFixed(1)}" fill="#fff3c4" opacity="${(.25+rnd()*.5).toFixed(2)}" transform="rotate(${(rnd()*180)|0} ${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)})"/>`}
+let crumbs='';for(let i=0;i<70;i++){const a=rnd()*6.283,r=30+rnd()*170;crumbs+=`<circle cx="${(r*Math.cos(a)).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" r="${(1+rnd()*2.6).toFixed(1)}" fill="${rnd()>.5?'#e0a03a':'#b86f1f'}"/>`}
+const wedge=i=>{const a0=i*2*Math.PI/N-Math.PI/2,a1=a0+2*Math.PI/N,p=a=>(R*Math.cos(a)).toFixed(1)+' '+(R*Math.sin(a)).toFixed(1);return `M0 0L${p(a0)}A${R} ${R} 0 0 1 ${p(a1)}Z`};
+
+const defs=`<defs>
+<radialGradient id="metal" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#d9d6d2"/><stop offset=".7" stop-color="#8d8883"/><stop offset="1" stop-color="#5d5853"/></radialGradient>
+<radialGradient id="pan" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4a4541"/><stop offset="1" stop-color="#2c2926"/></radialGradient>
+<radialGradient id="crust" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffd77a"/><stop offset=".6" stop-color="#eaa83a"/><stop offset="1" stop-color="#b8701d"/></radialGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#200406" flood-opacity=".55"/></filter>
+<g id="pie"><circle r="${R}" fill="#8a4c12"/><path d="${spiral}" fill="none" stroke="#7a3e0c" stroke-width="31" stroke-linecap="round"/><path d="${spiral}" fill="none" stroke="url(#crust)" stroke-width="24" stroke-linecap="round"/><path d="${spiral}" fill="none" stroke="#fff1b8" stroke-width="4" stroke-linecap="round" opacity=".45" transform="translate(-3 -4)"/>${flakes}</g>
+${Array.from({length:N},(_,i)=>`<clipPath id="c${i}"><path d="${wedge(i)}"/></clipPath>`).join('')}
+</defs>`;
+
+function render(){
+  let s=defs+`<circle r="244" fill="url(#metal)" filter="url(#sh)"/><circle r="230" fill="#6f6a65"/><circle r="224" fill="url(#pan)"/><g>${crumbs}</g>`;
+  for(let i=0;i<N;i++){
+    const mid=(i+.5)*2*Math.PI/N-Math.PI/2,dx=Math.cos(mid).toFixed(3),dy=Math.sin(mid).toFixed(3);
+    if(mine&&mine.piece===i){s+=`<g class="taken"><title>Твоето парче</title><path d="${wedge(i)}" fill="transparent"/></g>`;continue}
+    s+=`<g class="sl" data-i="${i}" tabindex="0" role="button" aria-label="Парче ${i+1}" style="--dx:${dx};--dy:${dy}"><g clip-path="url(#c${i})"><use href="#pie"/></g><path class="edge" d="${wedge(i)}" fill="none" stroke="#6b3509" stroke-width="2" stroke-linejoin="round"/></g>`;
+  }
+  $('tray').innerHTML=s;
+  $('status').textContent=mine?'Ти вече си взе парче. Остави и за другите!':'Цъкни парче, за да го извадиш';
+  $('mine').innerHTML=mine?`<div class="mine"><b>Твоят късмет</b><q>${esc(F[mine.f])}</q><div class="row"><button id="reopen">Отвори бележката</button><button class="ghost dark" id="copy2">Копирай за Slack</button></div></div>`:'';
+  if(mine){$('reopen').onclick=()=>openNote(mine.f);$('copy2').onclick=copy}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function openNote(f){$('noteText').textContent=F[f];$('veil').classList.add('on');$('copy').focus()}
+async function copy(){try{await navigator.clipboard.writeText('Моят късмет от баницата: „'+F[mine.f]+'“');toast('Копирано! Пусни го в нишката в Slack.')}catch(e){toast('Не успях да копирам — маркирай текста ръчно.')}}
+$('close').onclick=()=>$('veil').classList.remove('on');
+$('veil').onclick=e=>{if(e.target.id==='veil')$('veil').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('veil').classList.remove('on')});
+$('copy').onclick=copy;
+
+function pick(i,el){
+  if(mine){toast('Вече си взе парче — остави и за другите!');openNote(mine.f);return}
+  mine={piece:i,f:Math.floor(Math.random()*F.length),at:Date.now()};
+  try{localStorage.setItem('banitsa-mine',JSON.stringify(mine))}catch(e){}
+  el.classList.add('out');
+  setTimeout(()=>{render();openNote(mine.f)},450);
+}
+$('tray').addEventListener('click',e=>{const g=e.target.closest('.sl');if(g)pick(+g.dataset.i,g)});
+$('tray').addEventListener('keydown',e=>{const g=e.target.closest('.sl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i,g)}});
+
+const valid=d=>d&&Number.isInteger(d.piece)&&d.piece>=0&&d.piece<N&&Number.isInteger(d.f)&&d.f>=0&&d.f<F.length;
+try{const d=JSON.parse(localStorage.getItem('banitsa-mine'));if(valid(d))mine=d}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
